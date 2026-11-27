@@ -110,6 +110,9 @@ button:disabled{cursor:default}
 .linkbtn{background:none;border:none;color:var(--muted);text-decoration:underline;min-height:0;padding:4px}
 body.player .wrap>section:not(:has(#quiz)),body.player .closing,body.player #paperMode,body.player .hero{display:none}
 .quiz:fullscreen .join-panel{display:none}
+.stat{text-align:center;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:var(--r-el);padding:10px 14px;margin:8px 0 0}
+.tm{display:block;font-weight:400;font-size:12px;color:var(--muted);text-align:right}
+.award{font-size:1.1em;margin:12px 0 4px}
 .closing{text-align:center;font-family:var(--display);font-size:22px;color:var(--muted)}
 </style>
 <style>body{margin:0}*{box-sizing:border-box}[hidden]{display:none!important}img{max-width:100%}</style>
@@ -214,7 +217,7 @@ function show(){
   box.innerHTML=`<div class="meta"><span>第 ${i+1} 題 / 共 ${Q.length} 題</span><span>${c.multi?'複選題':'單選題'}</span></div>
   ${c.pre?`<p class="pre">${c.pre}</p>`:''}<p class="q">${c.q}</p>${c.multi&&!shown?`<p class="explain" style="margin:-8px 0 12px">可以選不只一個答案</p>`:''}
   ${c.sel?`<p class="selhint">${shown?'答案：'+c.o[c.a]:'從台灣 22 個縣市裡選一個'}</p>`:`<div class="opts${isImg?' grid-pics'+(c.o.length<=2?' two':''):''}">${c.o.map(cell).join('')}</div>`}
-  <p class="explain big-ex">${shown?'答案：'+ans.map(k=>L[k]).join('、')+'　'+c.e:'請大家用手機作答'}</p>
+  <p class="explain big-ex">${shown?'答案：'+ans.map(k=>c.sel?c.o[k]:L[k]).join('、')+'　'+c.e:'請大家用手機作答'}</p>
   <div class="ctrl"><button id="prev" ${i?'':'disabled'}>上一題</button><button class="primary" id="go">${shown?(i===Q.length-1?'結束':'下一題'):'公布答案'}</button>${fsBtn()}</div>`;
   document.getElementById('prev').onclick=back;document.getElementById('go').onclick=fwd;bindFs();
 }
@@ -235,11 +238,20 @@ const cardHTML=(c,k,cls)=>{const t=c.o[k],lab=`<span class="lt">${L[k]}</span>`;
   return t.img?`<button class="pic${cls}" data-k="${k}">${lab}<span class="ph" style="--h:${HUE[t.n]||0}">${esc((SHORT[t.n]||t.n.replace(':','').slice(0,2)))}</span><span class="nm">${esc(t.n)}</span>${dsc(t)}</button>`:`<button class="txt${cls}" data-k="${k}">${lab}<span>${esc(lbl(t))}${dsc(t)}</span></button>`};
 let G={i:0,shown:false,round:1},players=[],me=null,myDoc=null,sel=new Set(),dbRef=null;
 function scoreOf(d){if(!d||d.round!==G.round)return 0;let n=0;Q.forEach((c,k)=>{if((k<G.i||(k===G.i&&G.shown))&&same(d['p'+k],ansOf(c)))n++});return n}
-function board(){return players.filter(d=>d.round===G.round).map(d=>({n:d.name||'無名氏',s:scoreOf(d)})).sort((a,b)=>b.s-a.s)}
-function boardHTML(max){const r=board().slice(0,max);return r.length?`<ol class="lb">${r.map(x=>`<li><span>${esc(x.n)}</span><b>${x.s} 分</b></li>`).join('')}</ol>`:'<p class="explain">還沒有人加入</p>'}
+function timeOf(d){let t=0;Q.forEach((c,k)=>{if((k<G.i||(k===G.i&&G.shown))&&same(d['p'+k],ansOf(c)))t+=+d['t'+k]||0});return t}
+function board(){return players.filter(d=>d.round===G.round).map(d=>({n:d.name||'無名氏',s:scoreOf(d),t:timeOf(d)})).sort((a,b)=>b.s-a.s||a.t-b.t)}
+const secs=ms=>(ms/1000).toFixed(1)+' 秒';
+function boardHTML(max){const r=board().slice(0,max);return r.length?`<ol class="lb">${r.map((x,k)=>{const tie=r.some((y,j)=>j!==k&&y.s===x.s);return `<li><span>${esc(x.n)}</span><b>${x.s} 分${tie&&x.s?`<small class="tm">${secs(x.t)}</small>`:''}</b></li>`}).join('')}</ol>`:'<p class="explain">還沒有人加入</p>'}
+function statLine(c,ans,done,cnt){if(!done.length)return '';
+  const right=done.filter(d=>same(d['p'+G.i],ans)),n=right.length,N=done.length,lbl=k=>c.sel?c.o[k]:(typeof c.o[k]==='string'?c.o[k]:(c.o[k].n||c.o[k].t));
+  let msg=n===0?'😱 全場沒有人答對！':n===N?'🎉 全員答對！':n===1?`⭐ 全場只有 ${esc(right[0].name||'一位')} 答對！`:`${N} 人中有 ${n} 人答對（${Math.round(n/N*100)}%）`;
+  const wrong=cnt.map((v,k)=>[v,k]).filter(([v,k])=>v&&!ans.includes(k)).sort((a,b)=>b[0]-a[0])[0];
+  if(wrong&&n<N)msg+=`　最多人誤選「${esc(lbl(wrong[1]))}」（${wrong[0]} 人）`;
+  if(n){const f=right.slice().sort((a,b)=>(+a['t'+G.i]||9e9)-(+b['t'+G.i]||9e9))[0];if(n>1&&f['t'+G.i])msg+=`　最快答對：${esc(f.name)}（${secs(+f['t'+G.i])}）`}
+  return `<p class="stat">${msg}</p>`}
 function hostRender(){
   const joined=players.filter(d=>d.round===G.round);
-  if(G.i>=Q.length){box.innerHTML=`<div class="result"><div class="score">最終排行榜 🏆</div><p>答對最多的人可以獲得小禮物 🎁</p>${boardHTML(20)}<div class="ctrl"><button class="primary" id="again">開新的一局</button>${fsBtn()}</div></div>`;
+  if(G.i>=Q.length){box.innerHTML=`<div class="result"><div class="score">最終排行榜 🏆</div><p>答對最多的人可以獲得小禮物 🎁</p>${boardHTML(20)}${(()=>{const r=board();return r.length>=3?`<p class="award">🎲 最佳亂猜獎：<b>${esc(r[r.length-1].n)}</b></p>`:''})()}<p class="explain">同分時，答對題目的作答時間加總越短，排名越前面</p><div class="ctrl"><button class="primary" id="again">開新的一局</button>${fsBtn()}</div></div>`;
     document.getElementById('again').onclick=()=>setG({i:0,shown:false,round:G.round+1});bindFs();return}
   const c=Q[G.i],ans=ansOf(c),done=joined.filter(d=>Array.isArray(d['p'+G.i]));
   const cnt=c.o.map((_,k)=>done.filter(d=>d['p'+G.i].includes(k)).length);
@@ -247,13 +259,14 @@ function hostRender(){
   box.innerHTML=`<div class="meta"><span>第 ${G.i+1} 題 / 共 ${Q.length} 題・${c.multi?'複選題':'單選題'}</span><span>已作答 ${done.length} / ${joined.length} 人</span></div>
   ${c.pre?`<p class="pre">${c.pre}</p>`:''}<p class="q">${c.q}</p>
   ${c.sel?`<p class="selhint">${G.shown?'答案：'+c.o[c.a]:'請在手機的下拉選單選一個縣市'}</p>${G.shown?`<ol class="lb">${cnt.map((n,k)=>[n,k]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,5).map(([n,k])=>`<li><span>${c.o[k]}</span><b>${n} 人</b></li>`).join('')}</ol>`:''}<div hidden>`:''}<div class="opts${isImg?' grid-pics'+(c.o.length<=2?' two':''):''}">${c.o.map((_,k)=>cardHTML(c,k,G.shown?(ans.includes(k)?' right':' dim'):'').replace('</button>',G.shown?`<span class="cnt">${cnt[k]} 人</span></button>`:'</button>')).join('')}</div>${c.sel?'</div>':''}
-  <p class="explain big-ex">${G.shown?'答案：'+ans.map(k=>L[k]).join('、')+'　'+c.e:'請大家用手機作答'}</p>
+  <p class="explain big-ex">${G.shown?'答案：'+ans.map(k=>c.sel?c.o[k]:L[k]).join('、')+'　'+c.e:'請大家用手機作答'}</p>${G.shown?statLine(c,ans,done,cnt):''}
   ${G.shown?`<div class="lbwrap"><b>目前排名</b>${boardHTML(5)}</div>`:''}
   <div class="ctrl"><button id="prev" ${G.i||G.shown?'':'disabled'}>上一步</button><button class="primary" id="go">${G.shown?(G.i===Q.length-1?'看最終排行':'下一題'):'公布答案'}</button>${fsBtn()}</div>`;
   box.querySelectorAll('[data-k]').forEach(b=>b.disabled=true);
   document.getElementById('go').onclick=hostFwd;document.getElementById('prev').onclick=hostBack;bindFs();
 }
-const setG=g=>{G=g;hostRender();broadcast()};
+let qStart=Date.now();
+const setG=g=>{if(g.i!==G.i||g.round!==G.round||(!g.shown&&G.shown&&g.i!==G.i))qStart=Date.now();G=g;hostRender();broadcast()};
 function hostFwd(){if(G.i>=Q.length)return;setG(G.shown?{...G,i:G.i+1,shown:false}:{...G,shown:true})}
 function hostBack(){if(G.shown)setG({...G,shown:false});else if(G.i>0)setG({...G,i:G.i-1,shown:true})}
 function playerRender(){
@@ -265,7 +278,7 @@ function playerRender(){
   if(sent)sel=new Set(mine);
   const cls=k=>G.shown?(ans.includes(k)?' right':(sel.has(k)?' wrong':' dim')):(sel.has(k)?' picked':'');
   const isImg=c.o[0].img;
-  let msg=G.shown?(!sent?'這題沒作答，答案是 '+ans.map(k=>L[k]).join('、'):same(mine,ans)?'答對了！'+c.e:'差一點！'+c.e):sent?'已送出，等主持人公布答案':c.multi?'可以選不只一個，選好按送出':'點一個答案再按送出';
+  let msg=G.shown?(!sent?'這題沒作答，答案是 '+ans.map(k=>c.sel?c.o[k]:L[k]).join('、'):same(mine,ans)?'答對了！'+c.e:'差一點！'+c.e):sent?'已送出，等主持人公布答案':c.multi?'可以選不只一個，選好按送出':'點一個答案再按送出';
   box.innerHTML=`<div class="meta"><span>第 ${G.i+1} 題 / 共 ${Q.length} 題</span><span>${esc(myDoc.name)}・${scoreOf(myDoc)} 分</span></div>${c.pre?`<p class="pre">${c.pre}</p>`:''}<p class="q">${c.q}</p>
   ${c.sel?`<select id="selq" class="selq" ${sent||G.shown?'disabled':''}><option value="">請選擇縣市</option>${c.o.map((t,k)=>`<option value="${k}" ${sel.has(k)?'selected':''}>${t}</option>`).join('')}</select>${G.shown?`<p class="selhint">答案：${c.o[c.a]}</p>`:''}`:`<div class="opts${isImg?' grid-pics'+(c.o.length<=2?' two':''):''}">${c.o.map((_,k)=>cardHTML(c,k,cls(k))).join('')}</div>`}
   <p class="explain big-ex">${msg}</p>${!G.shown&&!sent?`<div class="ctrl"><button class="primary" id="send" ${sel.size?'':'disabled'}>送出答案</button></div>`:''}`;
@@ -285,10 +298,10 @@ function broadcast(){const msg={t:'state',G,players};conns.forEach(c=>{if(c.open
 let saveMe=function(d){myDoc=d;playerRender();if(hostConn&&hostConn.open)hostConn.send({t:'me',id:me,doc:d});else{const el=box.querySelector('.big-ex')||document.getElementById('jerr');if(el)el.textContent='跟電視的連線斷了，正在重新連線…'}};
 function onHostMsg(conn,m){if(!m||m.t!=='me'||typeof m.id!=='string')return;
   const d=m.doc||{};const clean={id:m.id.slice(0,20),name:String(d.name||'').slice(0,12),round:+d.round||0};
-  for(const k in d)if(/^p\d+$/.test(k)&&Array.isArray(d[k]))clean[k]=d[k].map(Number).slice(0,12);
   const old=players.find(p=>p.id===clean.id);
   if(old)for(const k in old)if(/^p\d+$/.test(k)&&clean.round===old.round)clean[k]=old[k];   // 送出後不能改
-  if(clean['p'+G.i]===undefined&&Array.isArray(d['p'+G.i])&&!G.shown)clean['p'+G.i]=d['p'+G.i].map(Number);
+  if(old)for(const k in old)if(/^t\d+$/.test(k)&&clean.round===old.round)clean[k]=old[k];
+  if(clean['p'+G.i]===undefined&&Array.isArray(d['p'+G.i])&&!G.shown&&G.i<Q.length){clean['p'+G.i]=d['p'+G.i].map(Number).slice(0,12);clean['t'+G.i]=Date.now()-qStart}
   players=players.filter(p=>p.id!==clean.id).concat(clean);hostRender();broadcast()}
 function qrBox(url){const q=qrcode(0,'M');q.addData(url);q.make();
   return `<div class="join-panel"><div class="qr">${q.createSvgTag({cellSize:6,margin:2,scalable:true})}</div><div><b>掃 QR code 一起玩</b><p>手機掃描後輸入稱呼就能作答</p><p class="url">${esc(url)}</p></div></div>`}
