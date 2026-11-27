@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>認識祐廷</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#c2185b">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="認識祐廷">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* 家族相簿式：單欄閱讀，大字友善長輩，章節依序：見面招呼 → 我們的故事 → 她的喜好 → 小測驗 */
+/* Astryx Neutral 主題 token（@astryxdesign/theme-neutral 0.7.17）＋其粉紅分類色當強調色 */
+:root{--bg:#f1f1f1;--paper:#ffffff;--ink:#000000;--muted:#474747;--line:#d4d4d4;--accent:#c2185b;--accent-soft:#ffc0d7;--ok:#198100;--ok-soft:#bce0bb;--bad:#c9303a;--display:Figtree,"Noto Sans TC",system-ui,sans-serif;--body:Figtree,"Noto Sans TC",system-ui,sans-serif;--r-el:0.625rem;--r-box:0.75rem}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b1b;--paper:#262626;--ink:#ffffff;--muted:#b9b9b9;--line:#525252;--accent:#ffa9ca;--accent-soft:#572b3d;--ok:#64af4c;--ok-soft:#2b422b;--bad:#ff705d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1b1b;--paper:#262626;--ink:#ffffff;--muted:#b9b9b9;--line:#525252;--accent:#ffa9ca;--accent-soft:#572b3d;--ok:#64af4c;--ok-soft:#2b422b;--bad:#ff705d;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.75}
+.wrap{max-width:760px;margin:0 auto;padding-block:32px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:40px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
+.avatar{width:132px;aspect-ratio:1;max-width:100%;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center;font-family:var(--display);font-size:52px;color:var(--accent);border:4px solid var(--paper);box-shadow:0 0 0 1px var(--line)}
+@media (max-width:520px){.hero{grid-template-columns:1fr;text-align:center}.avatar{margin:0 auto}}
+.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.08em;font-size:14px}
+h1{font-family:var(--display);font-size:clamp(32px,7vw,48px);margin:2px 0 6px;line-height:1.2;text-wrap:balance}
+h2{font-family:var(--display);font-size:26px;margin:0 0 14px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fact{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-box);padding:12px 14px}
+.fact b{display:block;font-size:13px;color:var(--muted);font-weight:500;letter-spacing:.04em}
+.timeline{list-style:none;margin:0;padding:0;display:grid;gap:18px;border-left:2px solid var(--line);padding-left:20px}
+.timeline li{position:relative}
+.timeline li::before{content:"";position:absolute;left:-27px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.timeline time{font-size:14px;color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums}
+.likes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.like{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-box);padding:14px 16px;min-width:0}
+.like h3{margin:0 0 6px;font-size:16px}
+.like p{margin:0;color:var(--muted)}
+.like.warn{border-color:var(--accent);background:var(--accent-soft)}
+.like.warn p{color:var(--ink)}
+.quiz{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-box);padding:22px}
+.q{font-size:19px;font-weight:700;margin:0 0 14px}
+.opts{display:grid;gap:10px}
+button{font:inherit;cursor:pointer;border-radius:var(--r-el);border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:12px 16px;text-align:left;min-height:48px}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:700}
+button.wrong{border-color:var(--bad);color:var(--bad)}
+button:disabled{cursor:default}
+.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);text-align:center;font-weight:700}
+.primary:hover{opacity:.9}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.explain{margin:14px 0 0;color:var(--muted);min-height:1.6em}
+.result{text-align:center}
+.result .score{font-family:var(--display);font-size:56px;color:var(--accent);line-height:1}
+.grid-pics{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.grid-pics.two{grid-template-columns:repeat(2,1fr)}
+.pic{padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.pic img,.pic .ph{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:grid;place-items:center}
+.ph{background:linear-gradient(160deg,hsl(var(--h) 55% 72%),hsl(var(--h) 45% 42%));color:#fff;font-family:var(--display);font-size:34px;font-weight:800}
+.pic .ds{font-size:12px;line-height:1.4;padding:0 4px 4px}
+.nm{font-weight:700;font-size:14px;letter-spacing:.04em}
+.pic.picked{outline:3px solid var(--accent);outline-offset:1px}
+.pic.right{outline:3px solid var(--ok);outline-offset:1px}
+.pic.wrong{outline:3px solid var(--bad);opacity:.7}
+.txt{border:1px solid var(--line);background:var(--bg);border-radius:var(--r-el);padding:12px 16px;display:flex;gap:12px;align-items:center}
+.pic,.txt{position:relative}
+.lt{font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.pic .lt{position:absolute;top:12px;left:14px;background:var(--paper);border-radius:999px;width:1.8em;height:1.8em;display:grid;place-items:center;font-size:15px;z-index:1}
+.pic{border:1px solid var(--line);background:var(--bg);border-radius:var(--r-el)}
+.right{outline:4px solid var(--ok);outline-offset:1px}
+.txt.right{background:var(--ok-soft)}
+.dim{opacity:.35}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;justify-content:center}
+.ctrl button{text-align:center;min-width:110px}
+.big-ex{font-size:1.05em;color:var(--ink)}
+.quiz:fullscreen{background:var(--bg);overflow:auto;padding:3vh 5vw;font-size:clamp(18px,2.2vw,34px);display:flex;flex-direction:column;justify-content:center}
+.quiz:fullscreen .q{font-size:2em;line-height:1.3;text-align:center}
+.quiz:fullscreen .meta{font-size:.8em}
+.quiz:fullscreen .grid-pics{grid-template-columns:repeat(auto-fit,minmax(min(16vw,220px),1fr));max-width:1400px;margin:0 auto;width:100%}
+.quiz:fullscreen .pic .ph{max-height:38vh;font-size:3em}
+.quiz:fullscreen .nm{font-size:1em}
+.quiz:fullscreen .pic .lt{font-size:.9em}
+.quiz:fullscreen .big-ex{text-align:center;font-size:1.2em}
+.quiz:fullscreen button{font-size:.8em}
+.cnt{font-weight:800;color:var(--ok);font-size:15px}
+.pic .cnt{margin-top:-2px}
+.txt .cnt{margin-left:auto}
+.pic.picked,.txt.picked{outline:3px solid var(--accent);outline-offset:1px;background:var(--accent-soft)}
+.txt.wrong,.pic.wrong{outline:3px solid var(--bad);opacity:.8}
+.joinf{display:flex;gap:8px;flex-wrap:wrap}
+.joinf input{flex:1;min-width:0;font:inherit;padding:12px 14px;border-radius:var(--r-el);border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.lbwrap{margin-top:12px}
+.lb{list-style:none;padding:0;margin:8px auto;display:grid;gap:6px;max-width:460px;counter-reset:r}
+.lb li{display:flex;justify-content:space-between;gap:8px;padding:8px 14px;border-radius:var(--r-el);background:var(--bg);border:1px solid var(--line);counter-increment:r;font-variant-numeric:tabular-nums}
+.lb li span::before{content:counter(r) ". ";color:var(--muted)}
+.lb li:first-child{background:var(--accent-soft);border-color:var(--accent)}
+.ds{display:block;font-size:.85em;color:var(--muted);font-weight:400;margin-top:2px}
+.txt>span{min-width:0}
+.pre{background:var(--accent-soft);border-radius:var(--r-el);padding:12px 16px;margin:0 0 14px;font-weight:500}
+.selhint{font-size:1.3em;font-weight:700;text-align:center;padding:18px;border:2px dashed var(--line);border-radius:var(--r-box);margin:0}
+.selq{width:100%;font:inherit;font-size:18px;padding:14px;border-radius:var(--r-el);border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.join-panel{display:flex;gap:20px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-box);padding:16px;margin-bottom:14px;flex-wrap:wrap}
+.join-panel .qr{width:180px;max-width:100%;background:#fff;border-radius:8px;padding:6px}
+.join-panel .qr svg{display:block;width:100%;height:auto}
+.join-panel p{margin:4px 0;color:var(--muted)}
+.join-panel .url{font-size:12px;word-break:break-all}
+.linkbtn{background:none;border:none;color:var(--muted);text-decoration:underline;min-height:0;padding:4px}
+body.player .wrap>section:not(:has(#quiz)),body.player .closing,body.player #paperMode,body.player .hero{display:none}
+.quiz:fullscreen .join-panel{display:none}
+.closing{text-align:center;font-family:var(--display);font-size:22px;color:var(--muted)}
+</style>
+<style>body{margin:0}*{box-sizing:border-box}[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="avatar" aria-hidden="true">廷</div>
+    <div>
+      <h1>這是祐廷，我的女朋友</h1>
+      <p style="margin:0">我們從 2019 年開始交往，到現在已經 7 年了。她的工作、興趣、喜好，等一下用小測驗讓大家猜猜看，看誰最懂她！</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>先認識一下</h2>
+    <div class="facts">
+      <div class="fact"><b>名字</b>祐廷</div>
+      <div class="fact"><b>個性</b>細心理性、慢熟害羞</div>
+      <div class="fact"><b>交往</b>2019 年開始，已經 7 年了</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>跟她聊天、招待她的小撇步</h2>
+    <div class="likes">
+      <div class="like"><h3>小提醒</h3><p>她比較慢熟，剛見面可能話不多，多找她聊幾句就會熟起來</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>小測驗：你認識祐廷多少？</h2>
+    <p id="modeTip" style="margin:-6px 0 14px;color:var(--muted)">主持人在電視上播放，大家用手機答題版作答。按「公布答案」或鍵盤右鍵往下，左鍵回上一步。</p>
+    <div id="joinArea"></div>
+    <div class="quiz" id="quiz" aria-live="polite"></div>
+  </section>
+</div>
+
+<script>
+/* 照片：把成員名稱對應到圖片網址（上傳到這個頁面後的 /_blob/... 網址）。留空就顯示名字卡。 */
+const PHOTO={};
+const BF=['SOTA','SHUNTO','MANATO','RYUHEI','JUNON','LEO'];
+const MZ=['KAIRYU','NAOYA','RAN','SEITO','TAKUTO','HAYATO','RYUKI','EIKI'];
+const HUE={SOTA:12,SHUNTO:40,MANATO:200,RYUHEI:150,JUNON:330,RYOKI:270,LEO:90,KAIRYU:0,NAOYA:30,RAN:60,SEITO:110,TAKUTO:310,HAYATO:180,RYUKI:220,EIKI:250,'BE:FIRST':345,'MAZZEL':215,'Snow Man':195,'King & Prince':45,'JO1':130,'歐美':25,'日本':350,'韓國':230,'樂團':160,'搖滾':5,'偶像':320,'金屬':260,'饒舌':80,'貓':35,'狗':20,'鼠':0,'龍貓':280,'貓頭鷹':140,'電影':10,'藝術':290,'音樂':340,'手工藝':100,'臺灣大學':0,'臺灣師範大學':30,'政治大學':210,'成功大學':120,'動作冒險':15,'角色扮演':270,'推理解謎':200,'射擊對戰':0,'模擬經營':110,'甜點蛋糕':330,'豆製品':50,'麻辣火鍋':5,'日式拉麵':30,'炸雞':20,'無糖鮮奶茶':35,'珍珠奶茶':25,'美式咖啡':15,'無糖綠茶':120,'柳橙汁':40,'埃及':40,'捷克布拉格':0,'冰島':195,'秘魯':100,'土耳其':350,'希臘':215,'吉伊':45,'小八':220,'烏薩奇':55,'小桃':330,'栗子饅頭':25,'海獺':200,'鋼琴':230,'小提琴':20,'大提琴':10,'吉他':40,'電貝斯 Bass':270,'長笛':180};
+const img=n=>({n,img:true,d:DESC[n]||''});
+const DESC={
+'Snow Man':'STARTO 旗下 9 人團，2020 年出道，舞蹈和特技很厲害',
+'BE:FIRST':'SKY-HI 的 BMSG 旗下，選秀節目《THE FIRST》誕生，2021 年出道',
+'King & Prince':'2018 年出道，目前由永瀨廉和高橋海人兩人活動',
+'MAZZEL':'BMSG 旗下 8 人團，選秀《MISSIONx2》誕生，2023 年出道',
+'JO1':'由日本版《PRODUCE 101》觀眾票選出道的男團',
+SOTA:'舞蹈擔當，拿過四次街舞世界冠軍，也幫團體編舞',
+SHUNTO:'歌聲有爆發力，唱歌饒舌都很強',
+MANATO:'溫柔穩重的主唱之一，歌聲很有感情',
+RYUHEI:'團裡年紀最小的忙內，選秀時才國中',
+JUNON:'團裡年紀最大的大哥，身高 183 公分，歌聲甜美溫柔',
+LEO:'和 JUNON 同年，舞蹈和表現力很出色',
+KAIRYU:'團裡的「歌唱隊長」，錄音時會帶大家練唱',
+NAOYA:'穩重可靠，歌聲很有存在感',
+RAN:'最早加入 BMSG 的成員，跳舞超過 15 年',
+SEITO:'唱歌和跳舞都擔綱的實力派',
+TAKUTO:'MAZZEL 的隊長，當過伴舞和舞蹈老師',
+HAYATO:'表現力豐富，讓人一眼記住',
+RYUKI:'個性溫和，唱跳都很穩',
+EIKI:'年輕有朝氣，成長速度很快'};
+const SHORT={'臺灣大學':'臺大','臺灣師範大學':'師大','政治大學':'政大','成功大學':'成大','甜點蛋糕':'甜點','豆製品':'豆腐','麻辣火鍋':'麻辣','日式拉麵':'拉麵','無糖鮮奶茶':'鮮奶','珍珠奶茶':'珍奶','美式咖啡':'咖啡','無糖綠茶':'綠茶','柳橙汁':'果汁','捷克布拉格':'布拉','栗子饅頭':'栗子','烏薩奇':'烏薩','小提琴':'提琴','大提琴':'大提','電貝斯 Bass':'Ba','King & Prince':'K&P','Snow Man':'SM'};
+const TW=['基隆市','臺北市','新北市','桃園市','新竹市','新竹縣','苗栗縣','臺中市','彰化縣','南投縣','雲林縣','嘉義市','嘉義縣','臺南市','高雄市','屏東縣','宜蘭縣','花蓮縣','臺東縣','澎湖縣','金門縣','連江縣'];
+const lbl=t=>typeof t==='string'?t:t.t;
+const dsc=t=>typeof t==='object'&&t.d?`<span class="ds">${t.d}</span>`:'';
+const ZD=['牡羊座','金牛座','雙子座','巨蟹座','獅子座','處女座','天秤座','天蠍座','射手座','摩羯座','水瓶座','雙魚座'];
+ZD.forEach((z,k)=>HUE[z]=k*30);Object.assign(HUE,{'火象':10,'土象':40,'風象':170,'水象':215});
+const Q=[
+  {q:'祐廷是哪裡人？',sel:true,o:TW,a:TW.indexOf('桃園市'),e:'她是桃園人！'},
+  {q:'祐廷是哪一個象星座？',o:['火象','土象','風象','水象'].map(img),a:3,e:'水象星座，感受力很強。'},
+  {q:'水象星座裡，她是哪一個？',o:['巨蟹座','天蠍座','雙魚座'].map(img),a:2,e:'雙魚座！'},
+  {q:'祐廷大學讀哪一間？',o:['臺灣大學','臺灣師範大學','政治大學','成功大學'].map(img),a:1,e:'她是師大畢業的！'},
+  {q:'那她在師大讀什麼系？',o:['國文學系','心理學系','社會教育學系','人類發展與家庭學系'],a:3,e:'人類發展與家庭學系，前身是家政教育學系。這個系研究人從出生到老年的身心發展，也探討家庭關係、親子教養和家庭生活教育。了解人和家庭，正是她後來走上心理諮商的起點！'},
+  {pre:'大學畢業後，祐廷到淡江大學讀諮商研究所，現在是心理諮商師。',q:'諮商有很多學派，她主要用哪一種？',o:[{t:'心理動力取向',d:'探索潛意識和早年經驗怎麼影響現在的自己'},{t:'認知行為取向',d:'調整想法和行為習慣，讓情緒跟著改善'},{t:'人本中心取向',d:'用同理和無條件接納，陪伴個案自己成長'},{t:'精神分析取向',d:'源自佛洛伊德，透過自由聯想和夢境解析探索潛意識'},{t:'阿德勒取向',d:'重視勇氣與社會連結，《被討厭的勇氣》就是這派'}],a:0,e:'心理動力取向！'},
+  {q:'祐廷在哪個領域當諮商師？',o:[{t:'社區諮商',d:'在社區心理諮商所、心理衛生中心或社福機構服務'},{t:'學校諮商',d:'在學校的輔導室或大學學生諮商中心陪伴學生'},{t:'醫療院所',d:'在醫院精神科或身心科診所，和醫師一起合作'},{t:'企業諮商',d:'透過員工協助方案（EAP），幫上班族處理壓力和職場困擾'}],a:1,e:'她在學校當諮商師，陪伴學生面對成長和情緒。'},
+  {q:'祐廷最喜歡哪一種動物？',o:['貓','狗','鼠','龍貓','貓頭鷹'].map(img),a:3,e:'答案是龍貓！'},
+  {q:'吉伊卡哇（ちいかわ）裡，祐廷最喜歡哪個角色？',o:['吉伊','小八','烏薩奇','小桃','栗子饅頭','海獺'].map(img),a:3,e:'她最喜歡小桃（モモンガ）！'},
+  {q:'祐廷最愛吃哪一類食物？',o:['甜點蛋糕','豆製品','麻辣火鍋','日式拉麵','炸雞'].map(img),a:1,e:'豆腐、豆皮、豆包、豆干，黃豆做的她都愛！'},
+  {q:'祐廷最常喝哪一種飲料？',o:['無糖鮮奶茶','珍珠奶茶','美式咖啡','無糖綠茶','柳橙汁'].map(img),a:0,e:'無糖鮮奶茶！買飲料給她就選這個。'},
+  {q:'祐廷最想去旅行的是哪兩個地方？',o:['埃及','捷克布拉格','冰島','秘魯','土耳其','希臘'].map(img),multi:[0,1],e:'答案是埃及和捷克布拉格！',hint:'可以選不只一個，選好按「確定答案」'},
+  {q:'祐廷喜歡玩哪一種風格的遊戲？',o:['動作冒險','角色扮演','推理解謎','射擊對戰','模擬經營'].map(img),a:2,e:'她最愛推理解謎！'},
+  {q:'祐廷的興趣是什麼？',o:['電影','藝術','音樂','手工藝'].map(img),a:2,e:'她最愛音樂！'},
+  {q:'祐廷會演奏哪兩種樂器？',o:['鋼琴','小提琴','大提琴','吉他','電貝斯 Bass','長笛'].map(img),multi:[2,4],e:'答案是大提琴和電貝斯！一個古典、一個搖滾。',hint:'可以選不只一個，選好按「確定答案」'},
+  {q:'祐廷最喜歡哪個地方的流行文化？',o:['歐美','日本','韓國'].map(img),a:1,e:'她最愛日本！'},
+  {q:'日本音樂裡，她最喜歡哪一種？',o:['樂團','搖滾','偶像','金屬','饒舌'].map(img),a:2,e:'她是偶像派！'},
+  {q:'這五個日本男子偶像團體，她喜歡哪兩團？',o:['Snow Man','BE:FIRST','King & Prince','MAZZEL','JO1'].map(img),multi:[1,3],e:'答案是 BE:FIRST 和 MAZZEL！',hint:'可以選不只一個，選好按「確定答案」'},
+  {q:'BE:FIRST 裡她推的是誰？',o:BF.map(img),a:BF.indexOf('JUNON'),e:'她的本命是 JUNON！'},
+  {q:'MAZZEL 裡她推的是誰？',o:MZ.map(img),a:MZ.indexOf('TAKUTO'),e:'MAZZEL 她推 TAKUTO！'}
+];
+let i=0,shown=false;const box=document.getElementById('quiz');const L='ABCDEFGHIJKL';
+function show(){
+  if(i>=Q.length){box.innerHTML=`<div class="result"><div class="score">全部 ${Q.length} 題結束！</div><p>答對最多的人可以獲得小禮物 🎁</p><div class="ctrl"><button class="primary" id="again">從頭再來</button>${fsBtn()}</div></div>`;
+    document.getElementById('again').onclick=()=>{i=0;shown=false;show()};bindFs();return}
+  const c=Q[i],isImg=c.o[0].img,ans=c.multi||[c.a];
+  const cell=(t,k)=>{const cls=shown?(ans.includes(k)?' right':' dim'):'';const lab=`<span class="lt">${L[k]}</span>`;
+    return isImg?`<div class="pic${cls}">${lab}${PHOTO[t.n]?`<img src="${PHOTO[t.n]}" alt="">`:`<span class="ph" style="--h:${HUE[t.n]||0}">${(SHORT[t.n]||t.n.replace(':','').slice(0,2))}</span>`}<span class="nm">${t.n}</span>${dsc(t)}</div>`:`<div class="txt${cls}">${lab}<span>${lbl(t)}${dsc(t)}</span></div>`};
+  box.innerHTML=`<div class="meta"><span>第 ${i+1} 題 / 共 ${Q.length} 題</span><span>${c.multi?'複選題':'單選題'}</span></div>
+  ${c.pre?`<p class="pre">${c.pre}</p>`:''}<p class="q">${c.q}</p>${c.multi&&!shown?`<p class="explain" style="margin:-8px 0 12px">可以選不只一個答案</p>`:''}
+  ${c.sel?`<p class="selhint">${shown?'答案：'+c.o[c.a]:'從台灣 22 個縣市裡選一個'}</p>`:`<div class="opts${isImg?' grid-pics'+(c.o.length<=2?' two':''):''}">${c.o.map(cell).join('')}</div>`}
+  <p class="explain big-ex">${shown?'答案：'+ans.map(k=>L[k]).join('、')+'　'+c.e:'請大家用手機作答'}</p>
+  <div class="ctrl"><button id="prev" ${i?'':'disabled'}>上一題</button><button class="primary" id="go">${shown?(i===Q.length-1?'結束':'下一題'):'公布答案'}</button>${fsBtn()}</div>`;
+  document.getElementById('prev').onclick=back;document.getElementById('go').onclick=fwd;bindFs();
+}
+function fwd(){if(!shown){shown=true}else{i++;shown=false}show()}
+function back(){if(shown){shown=false}else if(i>0){i--;shown=true}show()}
+const fsBtn=()=>document.fullscreenEnabled?`<button id="fs">${document.fullscreenElement?'離開全螢幕':'全螢幕主持'}</button>`:'';
+function bindFs(){const f=document.getElementById('fs');if(f)f.onclick=()=>{(document.fullscreenElement?document.exitFullscreen():box.requestFullscreen()).catch(()=>{})}}
+document.addEventListener('fullscreenchange',()=>{if(isHost&&peer&&!peer.destroyed)hostRender();else if(!JOIN)show()});
+function offlineKeys(e){if(!box.contains(document.activeElement)&&document.fullscreenElement!==box&&document.activeElement!==document.body)return;
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();if(i<Q.length)fwd()}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();back()}}
+document.addEventListener('keydown',offlineKeys);
+
+/* ---------- 手機連線模式 ---------- */
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ansOf=c=>c.multi||[c.a];
+const same=(x,y)=>Array.isArray(x)&&x.length===y.length&&y.every(v=>x.includes(v));
+const cardHTML=(c,k,cls)=>{const t=c.o[k],lab=`<span class="lt">${L[k]}</span>`;
+  return t.img?`<button class="pic${cls}" data-k="${k}">${lab}<span class="ph" style="--h:${HUE[t.n]||0}">${esc((SHORT[t.n]||t.n.replace(':','').slice(0,2)))}</span><span class="nm">${esc(t.n)}</span>${dsc(t)}</button>`:`<button class="txt${cls}" data-k="${k}">${lab}<span>${esc(lbl(t))}${dsc(t)}</span></button>`};
+let G={i:0,shown:false,round:1},players=[],me=null,myDoc=null,sel=new Set(),dbRef=null;
+function scoreOf(d){if(!d||d.round!==G.round)return 0;let n=0;Q.forEach((c,k)=>{if((k<G.i||(k===G.i&&G.shown))&&same(d['p'+k],ansOf(c)))n++});return n}
+function board(){return players.filter(d=>d.round===G.round).map(d=>({n:d.name||'無名氏',s:scoreOf(d)})).sort((a,b)=>b.s-a.s)}
+function boardHTML(max){const r=board().slice(0,max);return r.length?`<ol class="lb">${r.map(x=>`<li><span>${esc(x.n)}</span><b>${x.s} 分</b></li>`).join('')}</ol>`:'<p class="explain">還沒有人加入</p>'}
+function hostRender(){
+  const joined=players.filter(d=>d.round===G.round);
+  if(G.i>=Q.length){box.innerHTML=`<div class="result"><div class="score">最終排行榜 🏆</div><p>答對最多的人可以獲得小禮物 🎁</p>${boardHTML(20)}<div class="ctrl"><button class="primary" id="again">開新的一局</button>${fsBtn()}</div></div>`;
+    document.getElementById('again').onclick=()=>setG({i:0,shown:false,round:G.round+1});bindFs();return}
+  const c=Q[G.i],ans=ansOf(c),done=joined.filter(d=>Array.isArray(d['p'+G.i]));
+  const cnt=c.o.map((_,k)=>done.filter(d=>d['p'+G.i].includes(k)).length);
+  const isImg=c.o[0].img;
+  box.innerHTML=`<div class="meta"><span>第 ${G.i+1} 題 / 共 ${Q.length} 題・${c.multi?'複選題':'單選題'}</span><span>已作答 ${done.length} / ${joined.length} 人</span></div>
+  ${c.pre?`<p class="pre">${c.pre}</p>`:''}<p class="q">${c.q}</p>
+  ${c.sel?`<p class="selhint">${G.shown?'答案：'+c.o[c.a]:'請在手機的下拉選單選一個縣市'}</p>${G.shown?`<ol class="lb">${cnt.map((n,k)=>[n,k]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,5).map(([n,k])=>`<li><span>${c.o[k]}</span><b>${n} 人</b></li>`).join('')}</ol>`:''}<div hidden>`:''}<div class="opts${isImg?' grid-pics'+(c.o.length<=2?' two':''):''}">${c.o.map((_,k)=>cardHTML(c,k,G.shown?(ans.includes(k)?' right':' dim'):'').replace('</button>',G.shown?`<span class="cnt">${cnt[k]} 人</span></button>`:'</button>')).join('')}</div>${c.sel?'</div>':''}
+  <p class="explain big-ex">${G.shown?'答案：'+ans.map(k=>L[k]).join('、')+'　'+c.e:'請大家用手機作答'}</p>
+  ${G.shown?`<div class="lbwrap"><b>目前排名</b>${boardHTML(5)}</div>`:''}
+  <div class="ctrl"><button id="prev" ${G.i||G.shown?'':'disabled'}>上一步</button><button class="primary" id="go">${G.shown?(G.i===Q.length-1?'看最終排行':'下一題'):'公布答案'}</button>${fsBtn()}</div>`;
+  box.querySelectorAll('[data-k]').forEach(b=>b.disabled=true);
+  document.getElementById('go').onclick=hostFwd;document.getElementById('prev').onclick=hostBack;bindFs();
+}
+const setG=g=>{G=g;hostRender();broadcast()};
+function hostFwd(){if(G.i>=Q.length)return;setG(G.shown?{...G,i:G.i+1,shown:false}:{...G,shown:true})}
+function hostBack(){if(G.shown)setG({...G,shown:false});else if(G.i>0)setG({...G,i:G.i-1,shown:true})}
+function playerRender(){
+  if(!myDoc||!myDoc.name){box.innerHTML=`<p class="q">加入遊戲</p><form id="join" class="joinf"><input id="nick" maxlength="12" placeholder="你的稱呼，例如：二姑" required><button class="primary">加入</button></form><p class="explain" id="jerr"></p>`;
+    document.getElementById('join').onsubmit=e=>{e.preventDefault();const n=document.getElementById('nick').value.trim();if(!n)return;saveMe({name:n,round:G.round})};return}
+  if(myDoc.round!==G.round){saveMe({name:myDoc.name,round:G.round});return}
+  if(G.i>=Q.length){const r=board(),pos=r.findIndex(x=>x.n===myDoc.name);box.innerHTML=`<div class="result"><div class="score">${scoreOf(myDoc)} / ${Q.length}</div><p>${esc(myDoc.name)}，遊戲結束！${pos>=0?`你是第 ${pos+1} 名`:''}</p>${boardHTML(10)}</div>`;return}
+  const c=Q[G.i],ans=ansOf(c),mine=myDoc['p'+G.i],sent=Array.isArray(mine);
+  if(sent)sel=new Set(mine);
+  const cls=k=>G.shown?(ans.includes(k)?' right':(sel.has(k)?' wrong':' dim')):(sel.has(k)?' picked':'');
+  const isImg=c.o[0].img;
+  let msg=G.shown?(!sent?'這題沒作答，答案是 '+ans.map(k=>L[k]).join('、'):same(mine,ans)?'答對了！'+c.e:'差一點！'+c.e):sent?'已送出，等主持人公布答案':c.multi?'可以選不只一個，選好按送出':'點一個答案再按送出';
+  box.innerHTML=`<div class="meta"><span>第 ${G.i+1} 題 / 共 ${Q.length} 題</span><span>${esc(myDoc.name)}・${scoreOf(myDoc)} 分</span></div>${c.pre?`<p class="pre">${c.pre}</p>`:''}<p class="q">${c.q}</p>
+  ${c.sel?`<select id="selq" class="selq" ${sent||G.shown?'disabled':''}><option value="">請選擇縣市</option>${c.o.map((t,k)=>`<option value="${k}" ${sel.has(k)?'selected':''}>${t}</option>`).join('')}</select>${G.shown?`<p class="selhint">答案：${c.o[c.a]}</p>`:''}`:`<div class="opts${isImg?' grid-pics'+(c.o.length<=2?' two':''):''}">${c.o.map((_,k)=>cardHTML(c,k,cls(k))).join('')}</div>`}
+  <p class="explain big-ex">${msg}</p>${!G.shown&&!sent?`<div class="ctrl"><button class="primary" id="send" ${sel.size?'':'disabled'}>送出答案</button></div>`:''}`;
+  if(!G.shown&&!sent){box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(c.multi){sel.has(k)?sel.delete(k):sel.add(k)}else sel=new Set([k]);playerRender()});
+    const sq=document.getElementById('selq');if(sq)sq.onchange=()=>{sel=sq.value===''?new Set():new Set([+sq.value]);document.getElementById('send').disabled=!sel.size};
+    document.getElementById('send').onclick=()=>saveMe({...myDoc,['p'+G.i]:[...sel].sort()})}
+  else box.querySelectorAll('[data-k]').forEach(b=>b.disabled=true);
+}
+let saving=false;
+/* ---------- PeerJS 連線：電視當主持端，手機直接連過來 ---------- */
+let peer=null,hostConn=null,conns=new Map(),isHost=false;
+const P=new URLSearchParams(location.search),JOIN=P.get('join');const MODE='__MODE__';
+const PS=P.get('ps');const peerOpts=PS?{host:PS.split(':')[0],port:+(PS.split(':')[1]||443),path:'/',secure:false}:undefined;
+const rid=()=>Math.random().toString(36).slice(2,10);
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+function broadcast(){const msg={t:'state',G,players};conns.forEach(c=>{if(c.open)try{c.send(msg)}catch(e){}})}
+let saveMe=function(d){myDoc=d;playerRender();if(hostConn&&hostConn.open)hostConn.send({t:'me',id:me,doc:d});else{const el=box.querySelector('.big-ex')||document.getElementById('jerr');if(el)el.textContent='跟電視的連線斷了，正在重新連線…'}};
+function onHostMsg(conn,m){if(!m||m.t!=='me'||typeof m.id!=='string')return;
+  const d=m.doc||{};const clean={id:m.id.slice(0,20),name:String(d.name||'').slice(0,12),round:+d.round||0};
+  for(const k in d)if(/^p\d+$/.test(k)&&Array.isArray(d[k]))clean[k]=d[k].map(Number).slice(0,12);
+  const old=players.find(p=>p.id===clean.id);
+  if(old)for(const k in old)if(/^p\d+$/.test(k)&&clean.round===old.round)clean[k]=old[k];   // 送出後不能改
+  if(clean['p'+G.i]===undefined&&Array.isArray(d['p'+G.i])&&!G.shown)clean['p'+G.i]=d['p'+G.i].map(Number);
+  players=players.filter(p=>p.id!==clean.id).concat(clean);hostRender();broadcast()}
+function qrBox(url){const q=qrcode(0,'M');q.addData(url);q.make();
+  return `<div class="join-panel"><div class="qr">${q.createSvgTag({cellSize:6,margin:2,scalable:true})}</div><div><b>掃 QR code 一起玩</b><p>手機掃描後輸入稱呼就能作答</p><p class="url">${esc(url)}</p></div></div>`}
+function startHost(){
+  isHost=true;let id=store('yt-host-id');if(!id){id='yuting-'+rid();store('yt-host-id',id)}
+  try{const sv=JSON.parse(store('yt-game')||'null');if(sv){G=sv.G;players=sv.players}}catch(e){}
+  setInterval(()=>store('yt-game',JSON.stringify({G,players})),3000);
+  peer=new Peer(id,peerOpts);
+  peer.on('open',pid=>{const url=new URL('play.html',location.href.split(/[?#]/)[0]).href+'?join='+encodeURIComponent(pid)+(PS?'&ps='+encodeURIComponent(PS):'');
+    document.getElementById('joinArea').innerHTML=qrBox(url);
+    document.getElementById('modeTip').textContent='把這頁投到電視上，親戚用手機掃 QR code 加入。按「公布答案」或鍵盤右鍵往下，左鍵回上一步。';hostRender()});
+  peer.on('connection',c=>{c.on('open',()=>{conns.set(c.peer,c);c.send({t:'state',G,players})});c.on('data',m=>onHostMsg(c,m));c.on('close',()=>conns.delete(c.peer))});
+  peer.on('error',e=>{if(e.type==='unavailable-id'){store('yt-host-id','');location.reload()}else document.getElementById('joinArea').innerHTML='<p class="explain">連線服務暫時連不上，請確認網路後重新整理。</p>'});
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+  document.removeEventListener('keydown',offlineKeys);
+  document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,select'))return;if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();hostFwd()}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();hostBack()}});
+  hostRender();
+}
+function startPlayer(){
+  document.body.classList.add('player');
+  me=store('yt-me')||rid();store('yt-me',me);
+  document.getElementById('modeTip').textContent='看電視上的題目，在手機上選答案後送出。';
+  box.innerHTML='<p class="explain">正在連線到電視…</p>';
+  peer=new Peer(peerOpts);
+  const connect=()=>{hostConn=peer.connect(JOIN,{reliable:true});
+    hostConn.on('data',m=>{if(!m||m.t!=='state')return;const g=m.G||{};if(g.i!==G.i||g.round!==G.round)sel=new Set();G={i:+g.i||0,shown:!!g.shown,round:+g.round||1};players=Array.isArray(m.players)?m.players:[];
+      const mine=players.find(p=>p.id===me);if(mine)myDoc=mine;else if(myDoc&&myDoc.name)hostConn.send({t:'me',id:me,doc:myDoc});
+      else{const n=store('yt-name');if(n)saveMe({name:n,round:G.round})}playerRender()});
+    hostConn.on('close',()=>{box.insertAdjacentHTML('afterbegin','<p class="explain">跟電視的連線中斷，3 秒後重試…</p>');setTimeout(connect,3000)})};
+  peer.on('open',connect);
+  peer.on('error',e=>{if(e.type==='peer-unavailable')box.innerHTML='<p class="explain">找不到這場遊戲。請確認電視上的頁面還開著，再重新掃一次 QR code。</p>';else box.innerHTML='<p class="explain">連線失敗，請確認網路後重新整理。</p>'});
+}
+const _sm=saveMe;
+saveMe=function(d){if(d&&d.name)store('yt-name',d.name);_sm(d)};
+function boot(){if(typeof Peer==='undefined'||typeof qrcode==='undefined'){if(MODE==='play'){document.body.classList.add('player');box.innerHTML='<p class="explain">載入失敗，請確認網路後重新整理。</p>'}else show();return}
+  if(MODE==='play'){if(JOIN)startPlayer();else{document.body.classList.add('player');box.innerHTML='<p class="q">請掃電視上的 QR code 加入遊戲</p><p class="explain">這是答題版，要從主持畫面上的 QR code 進來才連得到遊戲。</p>'}}else startHost()}
+const _pm=document.getElementById('paperMode');if(_pm)_pm.onclick=()=>{document.getElementById('joinArea').innerHTML='';try{peer&&peer.destroy()}catch(e){};dbRef=null;show()};
+boot();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+
+</body>
+</html>
