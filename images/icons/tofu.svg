@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
-<ellipse cx="18" cy="31" rx="15" ry="3" fill="#C9D6DF"/>
-<path d="M4 14 L18 8 L32 14 L32 26 L18 32 L4 26 Z" fill="#F4EEDC"/>
-<path d="M4 14 L18 8 L32 14 L18 20 Z" fill="#FFFCF2"/>
-<path d="M18 20 L32 14 L32 26 L18 32 Z" fill="#E6DCC2"/>
-<path d="M4 14 L18 8 L32 14 L32 26 L18 32 L4 26 Z" fill="none" stroke="#B8A98A" stroke-width="0.8" stroke-linejoin="round"/>
-<path d="M18 20 L18 32 M4 14 L18 20 L32 14" fill="none" stroke="#B8A98A" stroke-width="0.8" stroke-linejoin="round"/>
-<ellipse cx="13" cy="13.5" rx="2.2" ry="0.9" fill="#fff" opacity=".9"/>
-</svg>
