@@ -156,7 +156,7 @@ body.player .wrap>section:not(:has(#quiz)),body.player .closing,body.player #pap
 const PHOTO={'BE:FIRST':'images/befirst.jpg','MAZZEL':'images/mazzel.jpg','Snow Man':'images/snowman.jpg','JO1':'images/jo1.jpg','SOTA':'images/sota.jpg','SHUNTO':'images/shunto.jpg','MANATO':'images/manato.jpg','RYUHEI':'images/ryuhei.jpg','JUNON':'images/junon.jpg','LEO':'images/leo.jpg','KAIRYU':'images/kairyu.jpg','NAOYA':'images/naoya.jpg','RAN':'images/ran.jpg','SEITO':'images/seito.jpg','TAKUTO':'images/takuto.jpg','HAYATO':'images/hayato.jpg','RYUKI':'images/ryuki.jpg','EIKI':'images/eiki.jpg','Secret Garden':'images/secretgarden.jpg','Why Why':'images/whywhy.jpg','Masterplan':'images/masterplan.jpg','Diva':'images/diva.jpg','Fire':'images/fire.jpg','King Kila Game':'images/kingkilagame.jpg','Waterfall':'images/waterfall.jpg','Love Letter':'images/loveletter.jpg','粉紅髮':'images/junon_pink.jpg','金髮墨鏡':'images/junon_blonde.jpg','黑髮中長髮':'images/junon_brown.jpg','橘髮抱花':'images/junon_orange.jpg','貓':'images/cat.jpg','狗':'images/dog.jpg','鼠':'images/hamster.jpg','龍貓':'images/chinchilla.jpg','貓頭鷹':'images/owl.jpg'};
 const BF=['SOTA','SHUNTO','MANATO','RYUHEI','JUNON','LEO'];
 const MZ=['KAIRYU','NAOYA','RAN','SEITO','TAKUTO','HAYATO','RYUKI','EIKI'];
-const HUE={SOTA:12,SHUNTO:40,MANATO:200,RYUHEI:150,JUNON:330,RYOKI:270,LEO:90,KAIRYU:0,NAOYA:30,RAN:60,SEITO:110,TAKUTO:310,HAYATO:180,RYUKI:220,EIKI:250,'BE:FIRST':345,'MAZZEL':215,'Snow Man':195,'King & Prince':45,'JO1':130,'歐美':25,'日本':350,'韓國':230,'樂團':160,'搖滾':5,'偶像':320,'金屬':260,'饒舌':80,'貓':35,'狗':20,'鼠':0,'龍貓':280,'貓頭鷹':140,'電影':10,'藝術':290,'音樂':340,'手工藝':100,'臺灣大學':0,'臺灣師範大學':30,'政治大學':210,'成功大學':120,'動作冒險':15,'角色扮演':270,'推理解謎':200,'射擊對戰':0,'模擬經營':110,'甜點蛋糕':330,'豆製品':50,'麻辣火鍋':5,'日式拉麵':30,'炸雞':20,'無糖鮮奶茶':35,'珍珠奶茶':25,'美式咖啡':15,'無糖綠茶':120,'柳橙汁':40,'埃及':40,'捷克布拉格':0,'冰島':195,'秘魯':100,'土耳其':350,'希臘':215,'吉伊':45,'小八':220,'烏薩奇':55,'小桃':330,'栗子饅頭':25,'海獺':200,'鋼琴':230,'小提琴':20,'大提琴':10,'吉他':40,'電貝斯 Bass':270,'長笛':180};
+const HUE={SOTA:12,SHUNTO:40,MANATO:200,RYUHEI:150,JUNON:330,RYOKI:270,LEO:90,KAIRYU:0,NAOYA:30,RAN:60,SEITO:110,TAKUTO:310,HAYATO:180,RYUKI:220,EIKI:250,'BE:FIRST':345,'MAZZEL':215,'Snow Man':195,'King & Prince':45,'JO1':130,'歐美':25,'日本':350,'韓國':230,'樂團':160,'搖滾':5,'偶像':320,'金屬':260,'饒舌':80,'貓':35,'狗':20,'鼠':0,'龍貓':280,'貓頭鷹':140,'電影':10,'藝術':290,'音樂':340,'手工藝':100,'臺灣大學':0,'臺灣師範大學':30,'政治大學':210,'成功大學':120,'動作冒險':15,'角色扮演':270,'推理解謎':200,'射擊對戰':0,'模擬經營':110,'甜點蛋糕':330,'豆製品':50,'麻辣火鍋':5,'日式拉麵':30,'炸雞':20,'無糖鮮奶茶':35,'珍珠奶茶':25,'美式咖啡':15,'無糖綠茶':120,'柳橙汁':40,'埃及':40,'匈牙利布達佩斯':0,'冰島':195,'秘魯':100,'土耳其':350,'希臘':215,'吉伊':45,'小八':220,'烏薩奇':55,'小桃':330,'栗子饅頭':25,'海獺':200,'鋼琴':230,'小提琴':20,'大提琴':10,'吉他':40,'電貝斯 Bass':270,'長笛':180};
 const img=n=>({n,img:true,d:DESC[n]||''});
 const DESC={
 'Snow Man':'STARTO 旗下 9 人團，2020 年出道，舞蹈和特技很厲害',
@@ -178,7 +178,7 @@ TAKUTO:'MAZZEL 的隊長，當過伴舞和舞蹈老師',
 HAYATO:'表現力豐富，讓人一眼記住',
 RYUKI:'個性溫和，唱跳都很穩',
 EIKI:'年輕有朝氣，成長速度很快'};
-const SHORT={'臺灣大學':'臺大','臺灣師範大學':'師大','政治大學':'政大','成功大學':'成大','甜點蛋糕':'甜點','豆製品':'豆腐','麻辣火鍋':'麻辣','日式拉麵':'拉麵','無糖鮮奶茶':'鮮奶','珍珠奶茶':'珍奶','美式咖啡':'咖啡','無糖綠茶':'綠茶','柳橙汁':'果汁','捷克布拉格':'布拉','栗子饅頭':'栗子','烏薩奇':'烏薩','小提琴':'提琴','大提琴':'大提','電貝斯 Bass':'Ba','King & Prince':'K&P','Snow Man':'SM'};
+const SHORT={'臺灣大學':'臺大','臺灣師範大學':'師大','政治大學':'政大','成功大學':'成大','甜點蛋糕':'甜點','豆製品':'豆腐','麻辣火鍋':'麻辣','日式拉麵':'拉麵','無糖鮮奶茶':'鮮奶','珍珠奶茶':'珍奶','美式咖啡':'咖啡','無糖綠茶':'綠茶','柳橙汁':'果汁','匈牙利布達佩斯':'布達','栗子饅頭':'栗子','烏薩奇':'烏薩','小提琴':'提琴','大提琴':'大提','電貝斯 Bass':'Ba','King & Prince':'K&P','Snow Man':'SM'};
 const TW=['基隆市','臺北市','新北市','桃園市','新竹市','新竹縣','苗栗縣','臺中市','彰化縣','南投縣','雲林縣','嘉義市','嘉義縣','臺南市','高雄市','屏東縣','宜蘭縣','花蓮縣','臺東縣','澎湖縣','金門縣','連江縣'];
 const lbl=t=>typeof t==='string'?t:t.t;
 const dsc=t=>typeof t==='object'&&t.d?`<span class="ds">${t.d}</span>`:'';
@@ -196,7 +196,7 @@ const Q=[
   {q:'吉伊卡哇（ちいかわ）裡，祐廷最喜歡哪個角色？',o:['吉伊','小八','烏薩奇','小桃','栗子饅頭','海獺'].map(img),a:3,e:'她最喜歡小桃（モモンガ）！'},
   {q:'祐廷最愛吃哪一類食物？',o:['甜點蛋糕','豆製品','麻辣火鍋','日式拉麵','炸雞'].map(img),a:1,e:'豆腐、豆皮、豆包、豆干，黃豆做的她都愛！'},
   {q:'祐廷最常喝哪一種飲料？',o:['無糖鮮奶茶','珍珠奶茶','美式咖啡','無糖綠茶','柳橙汁'].map(img),a:0,e:'無糖鮮奶茶！買飲料給她就選這個。'},
-  {q:'祐廷最想去旅行的是哪兩個地方？',o:['埃及','捷克布拉格','冰島','秘魯','土耳其','希臘'].map(img),multi:[0,1],e:'答案是埃及和捷克布拉格！',hint:'可以選不只一個，選好按「確定答案」'},
+  {q:'祐廷最想去旅行的是哪兩個地方？',o:['埃及','匈牙利布達佩斯','冰島','秘魯','土耳其','希臘'].map(img),multi:[0,1],e:'答案是埃及和匈牙利布達佩斯！',hint:'可以選不只一個，選好按「確定答案」'},
   {q:'祐廷喜歡玩哪一種風格的遊戲？',o:['動作冒險','角色扮演','推理解謎','射擊對戰','模擬經營'].map(img),a:2,e:'她最愛推理解謎！'},
   {q:'祐廷的興趣是什麼？',o:['電影','藝術','音樂','手工藝'].map(img),a:2,e:'她最愛音樂！'},
   {q:'祐廷會演奏哪兩種樂器？',o:['鋼琴','小提琴','大提琴','吉他','電貝斯 Bass','長笛'].map(img),multi:[2,4],e:'答案是大提琴和電貝斯！一個古典、一個搖滾。',hint:'可以選不只一個，選好按「確定答案」'},
