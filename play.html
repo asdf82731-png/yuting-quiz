@@ -153,8 +153,8 @@ body.player .wrap>section:not(:has(#quiz)),body.player .closing,body.player #pap
 </div>
 
 <script>
-/* 照片：把成員名稱對應到圖片網址（上傳到這個頁面後的 /_blob/... 網址）。留空就顯示名字卡。 */
-const PHOTO={};
+/* 照片：選項名稱對應到 images/ 裡的圖片。沒列到的選項會顯示名字卡。 */
+const PHOTO={'BE:FIRST':'images/befirst.jpg','MAZZEL':'images/mazzel.jpg','Snow Man':'images/snowman.jpg','JO1':'images/jo1.jpg','SOTA':'images/sota.jpg','SHUNTO':'images/shunto.jpg','MANATO':'images/manato.jpg','RYUHEI':'images/ryuhei.jpg','JUNON':'images/junon.jpg','LEO':'images/leo.jpg','KAIRYU':'images/kairyu.jpg','NAOYA':'images/naoya.jpg','RAN':'images/ran.jpg','SEITO':'images/seito.jpg','TAKUTO':'images/takuto.jpg','HAYATO':'images/hayato.jpg','RYUKI':'images/ryuki.jpg','EIKI':'images/eiki.jpg','Secret Garden':'images/secretgarden.jpg','Why Why':'images/whywhy.jpg','Masterplan':'images/masterplan.jpg','Diva':'images/diva.jpg','Fire':'images/fire.jpg','King Kila Game':'images/kingkilagame.jpg','Waterfall':'images/waterfall.jpg','Love Letter':'images/loveletter.jpg','粉紅髮':'images/junon_pink.jpg','金髮墨鏡':'images/junon_blonde.jpg','黑髮中長髮':'images/junon_brown.jpg','橘髮抱花':'images/junon_orange.jpg'};
 const BF=['SOTA','SHUNTO','MANATO','RYUHEI','JUNON','LEO'];
 const MZ=['KAIRYU','NAOYA','RAN','SEITO','TAKUTO','HAYATO','RYUKI','EIKI'];
 const HUE={SOTA:12,SHUNTO:40,MANATO:200,RYUHEI:150,JUNON:330,RYOKI:270,LEO:90,KAIRYU:0,NAOYA:30,RAN:60,SEITO:110,TAKUTO:310,HAYATO:180,RYUKI:220,EIKI:250,'BE:FIRST':345,'MAZZEL':215,'Snow Man':195,'King & Prince':45,'JO1':130,'歐美':25,'日本':350,'韓國':230,'樂團':160,'搖滾':5,'偶像':320,'金屬':260,'饒舌':80,'貓':35,'狗':20,'鼠':0,'龍貓':280,'貓頭鷹':140,'電影':10,'藝術':290,'音樂':340,'手工藝':100,'臺灣大學':0,'臺灣師範大學':30,'政治大學':210,'成功大學':120,'動作冒險':15,'角色扮演':270,'推理解謎':200,'射擊對戰':0,'模擬經營':110,'甜點蛋糕':330,'豆製品':50,'麻辣火鍋':5,'日式拉麵':30,'炸雞':20,'無糖鮮奶茶':35,'珍珠奶茶':25,'美式咖啡':15,'無糖綠茶':120,'柳橙汁':40,'埃及':40,'捷克布拉格':0,'冰島':195,'秘魯':100,'土耳其':350,'希臘':215,'吉伊':45,'小八':220,'烏薩奇':55,'小桃':330,'栗子饅頭':25,'海獺':200,'鋼琴':230,'小提琴':20,'大提琴':10,'吉他':40,'電貝斯 Bass':270,'長笛':180};
@@ -205,13 +205,16 @@ const Q=[
   {q:'日本音樂裡，她最喜歡哪一種？',o:['樂團','搖滾','偶像','金屬','饒舌'].map(img),a:2,e:'她是偶像派！'},
   {q:'這五個日本男子偶像團體，她喜歡哪兩團？',o:['Snow Man','BE:FIRST','King & Prince','MAZZEL','JO1'].map(img),multi:[1,3],e:'答案是 BE:FIRST 和 MAZZEL！',hint:'可以選不只一個，選好按「確定答案」'},
   {q:'BE:FIRST 裡她推的是誰？',o:BF.map(img),a:BF.indexOf('JUNON'),e:'她的本命是 JUNON！'},
-  {q:'MAZZEL 裡她推的是誰？',o:MZ.map(img),a:MZ.indexOf('TAKUTO'),e:'MAZZEL 她推 TAKUTO！'}
+  {q:'MAZZEL 裡她推的是誰？',o:MZ.map(img),a:MZ.indexOf('TAKUTO'),e:'MAZZEL 她推 TAKUTO！'},
+  {q:'她最不喜歡 JUNON 的哪個造型？',o:['金髮墨鏡','黑髮中長髮','粉紅髮','橘髮抱花'].map(img),a:2,e:'她最不喜歡粉紅髮造型！'},
+  {q:'哪一首是她最愛的 BE:FIRST 歌？',o:['Secret Garden','Why Why','Masterplan','Diva'].map(img),any:[0,1,3],e:'〈Secret Garden〉、〈Why Why〉、〈Diva〉都是她愛的歌，只有〈Masterplan〉不是！'},
+  {q:'哪一首是她最愛的 MAZZEL 歌？',o:['Fire','King Kila Game','Waterfall','Love Letter'].map(img),any:[0,2,3],e:'〈Waterfall〉、〈Fire〉、〈Love Letter〉都是她愛的歌，只有〈King Kila Game〉不是！'}
 ];
 let i=0,shown=false;const box=document.getElementById('quiz');const L='ABCDEFGHIJKL';
 function show(){
   if(i>=Q.length){box.innerHTML=`<div class="result"><div class="score">全部 ${Q.length} 題結束！</div><p>答對最多的人可以獲得小禮物 🎁</p><div class="ctrl"><button class="primary" id="again">從頭再來</button>${fsBtn()}</div></div>`;
     document.getElementById('again').onclick=()=>{i=0;shown=false;show()};bindFs();return}
-  const c=Q[i],isImg=c.o[0].img,ans=c.multi||[c.a];
+  const c=Q[i],isImg=c.o[0].img,ans=ansOf(c);
   const cell=(t,k)=>{const cls=shown?(ans.includes(k)?' right':' dim'):'';const lab=`<span class="lt">${L[k]}</span>`;
     return isImg?`<div class="pic${cls}">${lab}${PHOTO[t.n]?`<img src="${PHOTO[t.n]}" alt="">`:`<span class="ph" style="--h:${HUE[t.n]||0}">${(SHORT[t.n]||t.n.replace(':','').slice(0,2))}</span>`}<span class="nm">${t.n}</span>${dsc(t)}</div>`:`<div class="txt${cls}">${lab}<span>${lbl(t)}${dsc(t)}</span></div>`};
   box.innerHTML=`<div class="meta"><span>第 ${i+1} 題 / 共 ${Q.length} 題</span><span>${c.multi?'複選題':'單選題'}</span></div>
@@ -232,18 +235,20 @@ document.addEventListener('keydown',offlineKeys);
 
 /* ---------- 手機連線模式 ---------- */
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ansOf=c=>c.multi||[c.a];
+const ansOf=c=>c.multi||c.any||[c.a];
+/* any：單選，選到其中任一個都算對；其他題要跟答案完全一樣 */
+const isRight=(c,x)=>c.any?Array.isArray(x)&&x.length===1&&c.any.includes(x[0]):same(x,ansOf(c));
 const same=(x,y)=>Array.isArray(x)&&x.length===y.length&&y.every(v=>x.includes(v));
 const cardHTML=(c,k,cls)=>{const t=c.o[k],lab=`<span class="lt">${L[k]}</span>`;
-  return t.img?`<button class="pic${cls}" data-k="${k}">${lab}<span class="ph" style="--h:${HUE[t.n]||0}">${esc((SHORT[t.n]||t.n.replace(':','').slice(0,2)))}</span><span class="nm">${esc(t.n)}</span>${dsc(t)}</button>`:`<button class="txt${cls}" data-k="${k}">${lab}<span>${esc(lbl(t))}${dsc(t)}</span></button>`};
+  return t.img?`<button class="pic${cls}" data-k="${k}">${lab}${PHOTO[t.n]?`<img src="${PHOTO[t.n]}" alt="">`:`<span class="ph" style="--h:${HUE[t.n]||0}">${esc((SHORT[t.n]||t.n.replace(':','').slice(0,2)))}</span>`}<span class="nm">${esc(t.n)}</span>${dsc(t)}</button>`:`<button class="txt${cls}" data-k="${k}">${lab}<span>${esc(lbl(t))}${dsc(t)}</span></button>`};
 let G={i:0,shown:false,round:1},players=[],me=null,myDoc=null,sel=new Set(),dbRef=null;
-function scoreOf(d){if(!d||d.round!==G.round)return 0;let n=0;Q.forEach((c,k)=>{if((k<G.i||(k===G.i&&G.shown))&&same(d['p'+k],ansOf(c)))n++});return n}
-function timeOf(d){let t=0;Q.forEach((c,k)=>{if((k<G.i||(k===G.i&&G.shown))&&same(d['p'+k],ansOf(c)))t+=+d['t'+k]||0});return t}
+function scoreOf(d){if(!d||d.round!==G.round)return 0;let n=0;Q.forEach((c,k)=>{if((k<G.i||(k===G.i&&G.shown))&&isRight(c,d['p'+k]))n++});return n}
+function timeOf(d){let t=0;Q.forEach((c,k)=>{if((k<G.i||(k===G.i&&G.shown))&&isRight(c,d['p'+k]))t+=+d['t'+k]||0});return t}
 function board(){return players.filter(d=>d.round===G.round).map(d=>({n:d.name||'無名氏',s:scoreOf(d),t:timeOf(d)})).sort((a,b)=>b.s-a.s||a.t-b.t)}
 const secs=ms=>(ms/1000).toFixed(1)+' 秒';
 function boardHTML(max){const r=board().slice(0,max);return r.length?`<ol class="lb">${r.map((x,k)=>{const tie=r.some((y,j)=>j!==k&&y.s===x.s);return `<li><span>${esc(x.n)}</span><b>${x.s} 分${tie&&x.s?`<small class="tm">${secs(x.t)}</small>`:''}</b></li>`}).join('')}</ol>`:'<p class="explain">還沒有人加入</p>'}
 function statLine(c,ans,done,cnt){if(!done.length)return '';
-  const right=done.filter(d=>same(d['p'+G.i],ans)),n=right.length,N=done.length,lbl=k=>c.sel?c.o[k]:(typeof c.o[k]==='string'?c.o[k]:(c.o[k].n||c.o[k].t));
+  const right=done.filter(d=>isRight(c,d['p'+G.i])),n=right.length,N=done.length,lbl=k=>c.sel?c.o[k]:(typeof c.o[k]==='string'?c.o[k]:(c.o[k].n||c.o[k].t));
   let msg=n===0?'😱 全場沒有人答對！':n===N?'🎉 全員答對！':n===1?`⭐ 全場只有 ${esc(right[0].name||'一位')} 答對！`:`${N} 人中有 ${n} 人答對（${Math.round(n/N*100)}%）`;
   const wrong=cnt.map((v,k)=>[v,k]).filter(([v,k])=>v&&!ans.includes(k)).sort((a,b)=>b[0]-a[0])[0];
   if(wrong&&n<N)msg+=`　最多人誤選「${esc(lbl(wrong[1]))}」（${wrong[0]} 人）`;
@@ -278,7 +283,7 @@ function playerRender(){
   if(sent)sel=new Set(mine);
   const cls=k=>G.shown?(ans.includes(k)?' right':(sel.has(k)?' wrong':' dim')):(sel.has(k)?' picked':'');
   const isImg=c.o[0].img;
-  let msg=G.shown?(!sent?'這題沒作答，答案是 '+ans.map(k=>c.sel?c.o[k]:L[k]).join('、'):same(mine,ans)?'答對了！'+c.e:'差一點！'+c.e):sent?'已送出，等主持人公布答案':c.multi?'可以選不只一個，選好按送出':'點一個答案再按送出';
+  let msg=G.shown?(!sent?'這題沒作答，答案是 '+ans.map(k=>c.sel?c.o[k]:L[k]).join('、'):isRight(c,mine)?'答對了！'+c.e:'差一點！'+c.e):sent?'已送出，等主持人公布答案':c.multi?'可以選不只一個，選好按送出':'點一個答案再按送出';
   box.innerHTML=`<div class="meta"><span>第 ${G.i+1} 題 / 共 ${Q.length} 題</span><span>${esc(myDoc.name)}・${scoreOf(myDoc)} 分</span></div>${c.pre?`<p class="pre">${c.pre}</p>`:''}<p class="q">${c.q}</p>
   ${c.sel?`<select id="selq" class="selq" ${sent||G.shown?'disabled':''}><option value="">請選擇縣市</option>${c.o.map((t,k)=>`<option value="${k}" ${sel.has(k)?'selected':''}>${t}</option>`).join('')}</select>${G.shown?`<p class="selhint">答案：${c.o[c.a]}</p>`:''}`:`<div class="opts${isImg?' grid-pics'+(c.o.length<=2?' two':''):''}">${c.o.map((_,k)=>cardHTML(c,k,cls(k))).join('')}</div>`}
   <p class="explain big-ex">${msg}</p>${!G.shown&&!sent?`<div class="ctrl"><button class="primary" id="send" ${sel.size?'':'disabled'}>送出答案</button></div>`:''}`;
