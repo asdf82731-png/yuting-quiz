@@ -10,7 +10,6 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="認識祐廷">
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
@@ -212,7 +211,7 @@ const Q=[
 ];
 let i=0,shown=false;const box=document.getElementById('quiz');const L='ABCDEFGHIJKL';
 function show(){
-  if(i>=Q.length){box.innerHTML=`<div class="result"><div class="score">全部 ${Q.length} 題結束！</div><p>答對最多的人可以獲得小禮物 🎁</p><div class="ctrl"><button class="primary" id="again">從頭再來</button>${fsBtn()}</div></div>`;
+  if(i>=Q.length){box.innerHTML=`<div class="result"><div class="score">全部 ${Q.length} 題結束！</div><p>請大家亮出手機上的分數，答對最多的人可以獲得小禮物 🎁</p><div class="ctrl"><button class="primary" id="again">從頭再來</button>${fsBtn()}</div></div>`;
     document.getElementById('again').onclick=()=>{i=0;shown=false;show()};bindFs();return}
   const c=Q[i],isImg=c.o[0].img,ans=ansOf(c);
   const cell=(t,k)=>{const cls=shown?(ans.includes(k)?' right':' dim'):'';const lab=`<span class="lt">${L[k]}</span>`;
@@ -341,8 +340,38 @@ function startPlayer(){
 }
 const _sm=saveMe;
 saveMe=function(d){if(d&&d.name)store('yt-name',d.name);_sm(d)};
-function boot(){if(typeof Peer==='undefined'||typeof qrcode==='undefined'){if(MODE==='play'){document.body.classList.add('player');box.innerHTML='<p class="explain">載入失敗，請確認網路後重新整理。</p>'}else show();return}
-  if(MODE==='play'){if(JOIN)startPlayer();else{document.body.classList.add('player');box.innerHTML='<p class="q">請掃電視上的 QR code 加入遊戲</p><p class="explain">這是答題版，要從主持畫面上的 QR code 進來才連得到遊戲。</p>'}}else startHost()}
+/* ---------- 不連線模式：手機自己作答、自己算分 ---------- */
+let S=null;
+const soloSave=()=>store('yt-solo',JSON.stringify(S));
+function soloRender(){
+  if(!S||!S.name){box.innerHTML=`<p class="q">加入遊戲</p><form id="join" class="joinf"><input id="nick" maxlength="12" placeholder="你的稱呼，例如：二姑" required><button class="primary">加入</button></form>`;
+    document.getElementById('join').onsubmit=e=>{e.preventDefault();const n=document.getElementById('nick').value.trim();if(!n)return;S={name:n,i:0,pick:null,shown:false,score:0};soloSave();soloRender()};return}
+  soloSave();
+  if(S.i>=Q.length){box.innerHTML=`<div class="result"><div class="score">${S.score} / ${Q.length}</div><p>${esc(S.name)}，遊戲結束！請把這個畫面拿給主持人看。</p><div class="ctrl"><button id="again">重新開始</button></div></div>`;
+    document.getElementById('again').onclick=()=>{S={name:S.name,i:0,pick:null,shown:false,score:0};soloRender()};return}
+  const c=Q[S.i],ans=ansOf(c),sent=Array.isArray(S.pick);
+  if(sent)sel=new Set(S.pick);
+  const cls=k=>S.shown?(ans.includes(k)?' right':(sel.has(k)?' wrong':' dim')):(sel.has(k)?' picked':'');
+  const isImg=c.o[0].img;
+  const msg=S.shown?(!sent?'這題沒作答，答案是 '+ans.map(k=>c.sel?c.o[k]:L[k]).join('、')+'　'+c.e:isRight(c,S.pick)?'答對了！'+c.e:'差一點！答案是 '+ans.map(k=>c.sel?c.o[k]:L[k]).join('、')+'　'+c.e):sent?'已鎖定，等主持人在電視上公布答案':c.multi?'可以選不只一個，選好按「鎖定答案」':'點一個答案再按「鎖定答案」';
+  box.innerHTML=`<div class="meta"><span>第 ${S.i+1} 題 / 共 ${Q.length} 題</span><span>${esc(S.name)}・${S.score} 分</span></div>${c.pre?`<p class="pre">${c.pre}</p>`:''}<p class="q">${c.q}</p>
+  ${c.sel?`<select id="selq" class="selq" ${sent||S.shown?'disabled':''}><option value="">請選擇縣市</option>${c.o.map((t,k)=>`<option value="${k}" ${sel.has(k)?'selected':''}>${t}</option>`).join('')}</select>${S.shown?`<p class="selhint">答案：${c.o[c.a]}</p>`:''}`:`<div class="opts${isImg?' grid-pics'+(c.o.length<=2?' two':''):''}">${c.o.map((_,k)=>cardHTML(c,k,cls(k))).join('')}</div>`}
+  <p class="explain big-ex">${msg}</p>
+  <div class="ctrl">${S.shown?`<button class="primary" id="next">${S.i===Q.length-1?'看總分':'下一題'}</button>`:`${sent?'':`<button class="primary" id="send" ${sel.size?'':'disabled'}>鎖定答案</button>`}<button id="reveal">${sent?'主持人公布了，看答案':'這題不作答，看答案'}</button>`}</div>`;
+  if(S.shown){box.querySelectorAll('[data-k]').forEach(b=>b.disabled=true);document.getElementById('next').onclick=()=>{S={...S,i:S.i+1,pick:null,shown:false};sel=new Set();soloRender();scrollTo(0,0)};return}
+  if(!sent){box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(c.multi){sel.has(k)?sel.delete(k):sel.add(k)}else sel=new Set([k]);soloRender()});
+    const sq=document.getElementById('selq');if(sq)sq.onchange=()=>{sel=sq.value===''?new Set():new Set([+sq.value]);document.getElementById('send').disabled=!sel.size};
+    document.getElementById('send').onclick=()=>{S={...S,pick:[...sel].sort()};soloRender()}}
+  else box.querySelectorAll('[data-k]').forEach(b=>b.disabled=true);
+  document.getElementById('reveal').onclick=()=>{if(Array.isArray(S.pick)&&isRight(c,S.pick))S.score++;S={...S,shown:true};soloRender()};
+}
+function boot(){
+  if(MODE==='play'){document.body.classList.add('player');document.getElementById('modeTip').textContent='看電視上的題目，在手機上選答案並鎖定；主持人公布後按「看答案」。';
+    try{S=JSON.parse(store('yt-solo')||'null')}catch(e){S=null}soloRender();return}
+  const url=new URL('play.html',location.href.split(/[?#]/)[0]).href;
+  document.getElementById('joinArea').innerHTML=typeof qrcode==='undefined'?`<p class="explain">請用手機打開：${esc(url)}</p>`:qrBox(url);
+  document.getElementById('modeTip').textContent='把這頁投到電視上，大家用手機掃 QR code 作答。按「公布答案」或鍵盤右鍵往下，左鍵回上一步。';
+  show()}
 const _pm=document.getElementById('paperMode');if(_pm)_pm.onclick=()=>{document.getElementById('joinArea').innerHTML='';try{peer&&peer.destroy()}catch(e){};dbRef=null;show()};
 boot();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

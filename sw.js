@@ -1,5 +1,5 @@
 // 先用網路，連不上時才用快取，所以每次更新上傳後打開就是最新版
-const CACHE='yuting-v2';
+const CACHE='yuting-v3';
 const FILES=['./','./index.html','./play.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
