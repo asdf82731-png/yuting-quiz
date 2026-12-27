@@ -310,7 +310,7 @@ function onHostMsg(conn,m){if(!m||m.t!=='me'||typeof m.id!=='string')return;
   if(clean['p'+G.i]===undefined&&Array.isArray(d['p'+G.i])&&!G.shown&&G.i<Q.length){clean['p'+G.i]=d['p'+G.i].map(Number).slice(0,12);clean['t'+G.i]=Date.now()-qStart}
   players=players.filter(p=>p.id!==clean.id).concat(clean);hostRender();broadcast()}
 function qrBox(url){const q=qrcode(0,'M');q.addData(url);q.make();
-  return `<div class="join-panel"><div class="qr">${q.createSvgTag({cellSize:6,margin:2,scalable:true})}</div><div><b>掃 QR code 一起玩</b><p>手機掃描後輸入稱呼就能作答</p><p class="url">${esc(url)}</p></div></div>`}
+  return `<div class="join-panel"><div class="qr">${q.createSvgTag({cellSize:6,margin:2,scalable:true})}</div><div><b>掃 QR code 一起玩</b><p>手機掃描後就能直接作答</p><p class="url">${esc(url)}</p></div></div>`}
 function startHost(){
   isHost=true;let id=store('yt-host-id');if(!id){id='yuting-'+rid();store('yt-host-id',id)}
   try{const sv=JSON.parse(store('yt-game')||'null');if(sv){G=sv.G;players=sv.players}}catch(e){}
@@ -346,17 +346,16 @@ saveMe=function(d){if(d&&d.name)store('yt-name',d.name);_sm(d)};
 let S=null;
 const soloSave=()=>store('yt-solo',JSON.stringify(S));
 function soloRender(){
-  if(!S||!S.name){box.innerHTML=`<p class="q">加入遊戲</p><form id="join" class="joinf"><input id="nick" maxlength="12" placeholder="你的稱呼，例如：二姑" required><button class="primary">加入</button></form>`;
-    document.getElementById('join').onsubmit=e=>{e.preventDefault();const n=document.getElementById('nick').value.trim();if(!n)return;S={name:n,i:0,pick:null,shown:false,score:0};soloSave();soloRender()};return}
+  if(!S)S={i:0,pick:null,shown:false,score:0};
   soloSave();
-  if(S.i>=Q.length){box.innerHTML=`<div class="result"><div class="score">${S.score} / ${Q.length}</div><p>${esc(S.name)}，遊戲結束！請把這個畫面拿給主持人看。</p><div class="ctrl"><button id="again">重新開始</button></div></div>`;
-    document.getElementById('again').onclick=()=>{S={name:S.name,i:0,pick:null,shown:false,score:0};soloRender()};return}
+  if(S.i>=Q.length){box.innerHTML=`<div class="result"><div class="score">${S.score} / ${Q.length}</div><p>遊戲結束！請把這個畫面拿給主持人看。</p><div class="ctrl"><button id="again">重新開始</button></div></div>`;
+    document.getElementById('again').onclick=()=>{S={i:0,pick:null,shown:false,score:0};soloRender()};return}
   const c=Q[S.i],ans=ansOf(c),sent=Array.isArray(S.pick);
   if(sent)sel=new Set(S.pick);
   const cls=k=>S.shown?(ans.includes(k)?' right':(sel.has(k)?' wrong':' dim')):(sel.has(k)?' picked':'');
   const isImg=c.o[0].img;
   const msg=S.shown?(!sent?'這題沒作答，答案是 '+ans.map(k=>c.sel?c.o[k]:L[k]).join('、')+'　'+c.e:isRight(c,S.pick)?'答對了！'+c.e:'差一點！答案是 '+ans.map(k=>c.sel?c.o[k]:L[k]).join('、')+'　'+c.e):sent?'已鎖定，等主持人在電視上公布答案':c.multi?'可以選不只一個，選好按「鎖定答案」':'點一個答案再按「鎖定答案」';
-  box.innerHTML=`<div class="meta"><span>第 ${S.i+1} 題 / 共 ${Q.length} 題</span><span>${esc(S.name)}・${S.score} 分</span></div>${c.pre?`<p class="pre">${c.pre}</p>`:''}<p class="q">${c.q}</p>
+  box.innerHTML=`<div class="meta"><span>第 ${S.i+1} 題 / 共 ${Q.length} 題</span><span>${S.score} 分</span></div>${c.pre?`<p class="pre">${c.pre}</p>`:''}<p class="q">${c.q}</p>
   ${c.sel?`<select id="selq" class="selq" ${sent||S.shown?'disabled':''}><option value="">請選擇縣市</option>${c.o.map((t,k)=>`<option value="${k}" ${sel.has(k)?'selected':''}>${t}</option>`).join('')}</select>${S.shown?`<p class="selhint">答案：${c.o[c.a]}</p>`:''}`:`<div class="opts${isImg?' grid-pics'+(c.o.length<=2?' two':''):''}">${c.o.map((_,k)=>cardHTML(c,k,cls(k))).join('')}</div>`}
   <p class="explain big-ex">${msg}</p>
   <div class="ctrl">${S.shown?`<button class="primary" id="next">${S.i===Q.length-1?'看總分':'下一題'}</button>`:`${sent?'':`<button class="primary" id="send" ${sel.size?'':'disabled'}>鎖定答案</button>`}<button id="reveal">${sent?'主持人公布了，看答案':'這題不作答，看答案'}</button>`}</div>`;
